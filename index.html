@@ -25,6 +25,10 @@
           <span class="stat-label">HP</span>
           <span class="stat-value" id="hud-hp">30/30</span>
         </div>
+        <div class="stat hidden" id="hud-meter-box">
+          <span class="stat-label" id="hud-meter-label">O2</span>
+          <span class="stat-value" id="hud-meter">0</span>
+        </div>
         <div class="stat" title="Supplies">
           <span class="stat-label">SUPPLIES</span>
           <span class="stat-value" id="hud-supplies">0</span>
@@ -48,6 +52,12 @@
       </section>
 
       <aside class="side" id="side" aria-label="Vault map">
+        <div class="scen-card">
+          <div class="cc-label">DISASTER</div>
+          <div class="sc-name" id="sc-name">—</div>
+          <p class="sc-goal" id="sc-goal"></p>
+          <div class="sc-status" id="sc-status"></div>
+        </div>
         <div class="side-head">
           <span>VAULT SCHEMATIC</span>
           <button class="icon-btn close-map" id="btn-map-close" aria-label="Close map">✕</button>
@@ -81,6 +91,8 @@
           <button class="key wide" data-cmd="L"><b>L</b> Look</button>
           <button class="key wide" data-cmd="X"><b>X</b> Exits</button>
           <button class="key wide" data-cmd="M"><b>M</b> Map</button>
+          <button class="key wide hidden" data-cmd="U" id="btn-use"><b>U</b> Terminal</button>
+          <button class="key wide hidden" data-cmd="G" id="btn-gear"><b>G</b> Weapon</button>
         </div>
       </div>
 
@@ -94,8 +106,20 @@
         <div class="cbt-actions" id="cbt-actions" role="group" aria-label="Combat actions"></div>
       </div>
 
+      <div class="panel choice-panel hidden" id="panel-choice">
+        <div class="choice-title" id="choice-title"></div>
+        <div class="choice-buttons" id="choice-buttons" role="group" aria-label="Choices"></div>
+      </div>
+
+      <div class="panel hack-panel hidden" id="panel-hack">
+        <div class="hack-head"><span>ACCESS CODE</span><span id="hack-tries"></span></div>
+        <div class="hack-board" id="hack-board" aria-live="polite"></div>
+        <div class="hack-words" id="hack-words" role="group" aria-label="Possible codes"></div>
+      </div>
+
       <div class="panel hidden" id="panel-end">
         <button class="key primary big" id="btn-again">Run the simulation again</button>
+        <button class="key big hidden" id="btn-copy">Copy today's result</button>
       </div>
 
       <form class="cmdline" id="cmdline" autocomplete="off">
@@ -118,9 +142,10 @@
         </div>
         <form class="name-form hidden" id="name-form" autocomplete="off">
           <fieldset class="modes">
-            <legend>Vault layout</legend>
-            <label><input type="radio" name="mode" value="generated" checked> Generated <small>a new vault every run</small></label>
-            <label><input type="radio" name="mode" value="original"> Original <small>the 2018 layout</small></label>
+            <legend>Simulation</legend>
+            <label><input type="radio" name="mode" value="generated" checked> Generated <small>new vault and disaster every run</small></label>
+            <label><input type="radio" name="mode" value="daily"> Daily vault <small><span id="daily-date">today</span>, same for everyone</small></label>
+            <label><input type="radio" name="mode" value="original"> Original <small>the 2018 layout and breach</small></label>
           </fieldset>
           <label for="name-input">What is your name? (1 word)</label>
           <div class="name-row">
