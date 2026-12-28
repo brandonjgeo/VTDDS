@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030a05">
+  <meta name="description" content="Vault Technologies' Disaster Defense Simulation: a turn-based text adventure about escaping a breached vault. Originally written in C++ for CISP360, rebuilt for the browser.">
+  <title>Vault Technologies DDS · Disaster Defense Simulation</title>
+  <meta name="claude:search" content="A turn-based text adventure game on a glowing green phosphor terminal: escape a breached underground vault room by room, fight creatures in action-point combat and collect supplies. Each run can generate a new vault layout, with a live map, turn counter and saved progress. Retro computer terminal, roguelite, interactive fiction.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23030a05'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='34' font-weight='700' text-anchor='middle' fill='%2333ff66'%3E%3E_%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="crt" id="app">
+    <header class="hud">
+      <div class="hud-title">
+        <span class="hud-brand">VAULT TECHNOLOGIES · DDS</span>
+        <span class="hud-sub" id="hud-location">TERMINAL READY</span>
+      </div>
+      <div class="hud-stats">
+        <div class="stat" title="Health">
+          <span class="stat-label">HP</span>
+          <span class="stat-value" id="hud-hp">30/30</span>
+        </div>
+        <div class="stat" title="Supplies">
+          <span class="stat-label">SUPPLIES</span>
+          <span class="stat-value" id="hud-supplies">0</span>
+        </div>
+        <div class="stat" title="Turn">
+          <span class="stat-label">TURN</span>
+          <span class="stat-value" id="hud-turn">0</span>
+        </div>
+        <div class="stat" title="Rooms explored">
+          <span class="stat-label">ROOMS</span>
+          <span class="stat-value" id="hud-rooms">0/6</span>
+        </div>
+        <button class="icon-btn" id="btn-map-toggle" aria-label="Show map" title="Map (M)">MAP</button>
+        <button class="icon-btn" id="btn-menu" aria-label="Menu" title="Menu">≡</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="terminal" aria-live="polite">
+        <div class="log" id="log" role="log" aria-label="Game log"></div>
+      </section>
+
+      <aside class="side" id="side" aria-label="Vault map">
+        <div class="side-head">
+          <span>VAULT SCHEMATIC</span>
+          <button class="icon-btn close-map" id="btn-map-close" aria-label="Close map">✕</button>
+        </div>
+        <svg id="map" class="map" viewBox="0 0 300 400" role="img" aria-label="Map of the vault"></svg>
+        <div class="legend">
+          <span><i class="lg lg-here"></i>You</span>
+          <span><i class="lg lg-visited"></i>Explored</span>
+          <span><i class="lg lg-unknown"></i>Unexplored</span>
+        </div>
+        <div class="combat-card hidden" id="combat-card">
+          <div class="cc-label">HOSTILE</div>
+          <div class="cc-name" id="cc-name">—</div>
+          <div class="cc-row"><span>HEALTH</span><span id="cc-health"></span></div>
+          <div class="cc-row"><span>REACH</span><span id="cc-points"></span></div>
+          <div class="cc-row"><span>DAMAGE</span><span id="cc-chances"></span></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="controls" id="controls">
+      <div class="panel" id="panel-explore">
+        <div class="dpad" role="group" aria-label="Move">
+          <button class="key dir" data-cmd="N" style="grid-area:n">N</button>
+          <button class="key dir" data-cmd="W" style="grid-area:w">W</button>
+          <span class="dpad-hub" style="grid-area:c" aria-hidden="true">◆</span>
+          <button class="key dir" data-cmd="E" style="grid-area:e">E</button>
+          <button class="key dir" data-cmd="S" style="grid-area:s">S</button>
+        </div>
+        <div class="actions" role="group" aria-label="Actions">
+          <button class="key wide" data-cmd="L"><b>L</b> Look</button>
+          <button class="key wide" data-cmd="X"><b>X</b> Exits</button>
+          <button class="key wide" data-cmd="M"><b>M</b> Map</button>
+        </div>
+      </div>
+
+      <div class="panel combat hidden" id="panel-combat">
+        <div class="cbt-status">
+          <div class="cbt-side"><span class="cbt-label">YOU</span><span class="bar" id="you-bar"><i></i></span><span class="cbt-num" id="you-hp"></span></div>
+          <div class="cbt-side"><span class="cbt-label">AP</span><span class="pips" id="ap-pips"></span><span class="cbt-num" id="ap-num"></span></div>
+          <div class="cbt-side foe"><span class="cbt-label" id="foe-label">ENEMY</span><span class="bar foe" id="foe-bar"><i></i></span><span class="cbt-num" id="foe-hp"></span></div>
+        </div>
+        <div class="range" id="range" aria-label="Distance to the enemy"></div>
+        <div class="cbt-actions" id="cbt-actions" role="group" aria-label="Combat actions"></div>
+      </div>
+
+      <div class="panel hidden" id="panel-end">
+        <button class="key primary big" id="btn-again">Run the simulation again</button>
+      </div>
+
+      <form class="cmdline" id="cmdline" autocomplete="off">
+        <label for="cmd" class="prompt">&gt;</label>
+        <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="send" placeholder="type a command, or HELP">
+        <button class="key send" type="submit" aria-label="Enter">ENTER</button>
+      </form>
+    </footer>
+
+    <!-- Title / name screen -->
+    <div class="overlay" id="screen-title">
+      <div class="boot">
+        <pre class="boot-lines" id="boot-lines" aria-hidden="true"></pre>
+        <h1 class="title">Vault Technologies'<br>Disaster Defense<br>Simulation</h1>
+        <div class="title-rule">============================================</div>
+        <p class="title-copy">The vault has been compromised.<br>Goal: get out of the vault alive.</p>
+        <div class="title-actions" id="title-actions">
+          <button class="key primary big hidden" id="btn-continue">Continue</button>
+          <button class="key big" id="btn-new">New simulation</button>
+        </div>
+        <form class="name-form hidden" id="name-form" autocomplete="off">
+          <fieldset class="modes">
+            <legend>Vault layout</legend>
+            <label><input type="radio" name="mode" value="generated" checked> Generated <small>a new vault every run</small></label>
+            <label><input type="radio" name="mode" value="original"> Original <small>the 2018 layout</small></label>
+          </fieldset>
+          <label for="name-input">What is your name? (1 word)</label>
+          <div class="name-row">
+            <span class="prompt">&gt;</span>
+            <input id="name-input" maxlength="16" spellcheck="false" autocapitalize="words" enterkeyhint="go" required>
+            <button class="key primary" type="submit">Begin</button>
+          </div>
+        </form>
+        <p class="best" id="best"></p>
+        <p class="credit">A CISP360 final project by Brandon George, Dec 2018. Rebuilt for the browser.</p>
+      </div>
+    </div>
+
+    <!-- Menu -->
+    <div class="overlay hidden" id="screen-menu" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="menu">
+        <h2>TERMINAL OPTIONS</h2>
+        <button class="key wide" id="m-resume">Resume</button>
+        <button class="key wide" id="m-help">How to play</button>
+        <label class="toggle"><input type="checkbox" id="m-sound"> Sound</label>
+        <label class="toggle"><input type="checkbox" id="m-fast"> Instant text</label>
+        <button class="key wide danger" id="m-restart">Abandon run and start over</button>
+        <p class="menu-note">Progress saves on this device automatically.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
