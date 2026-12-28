@@ -1,6 +1,6 @@
 # Vault Technologies' Disaster Defense Simulation (DDS)
 
-**Play it: https://brandonjgeo.github.io/vtdds/**
+**Play it: https://brandonjgeo.github.io/VTDDS/**
 
 My CISP360 final project (December 2018), a C++ console text adventure, rebuilt as a
 browser game. The vault has been breached and creatures are flooding in. Find your way
