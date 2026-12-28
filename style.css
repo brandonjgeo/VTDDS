@@ -332,15 +332,15 @@ button, input { font: inherit; color: inherit; }
 .map .room.hz-flood rect { fill: #062022; }
 .map .room.hz-dark rect { fill: #020503; stroke-dasharray: 2 5; }
 .map .room.hz .mark { fill: var(--danger); }
-@media (max-width: 820px) { .side .scen-card { order: 3; } }
+
 
 /* ---------- choices ---------- */
 .panel.choice-panel, .panel.hack-panel { flex-direction: column; align-items: stretch; gap: 8px; }
 .choice-title { text-align: center; color: var(--amber-hi); }
 .choice-buttons { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-.key.choice { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; text-align: left; min-height: 48px; align-items: center; }
-.key.choice .k { grid-row: span 2; color: var(--amber-hi); }
-.key.choice .c { grid-column: 2; font-size: .75em; color: var(--amber-dim); }
+.key.choice { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); column-gap: 8px; row-gap: 0; text-align: left; min-height: 44px; padding: 6px 10px; align-content: center; }
+.key.choice .k { color: var(--amber-hi); }
+.key.choice .c { grid-column: 2; font-size: .75em; color: var(--amber-dim); line-height: 1.1; }
 
 /* ---------- terminal code ---------- */
 .hack-head { display: flex; justify-content: space-between; font-size: .8em; letter-spacing: .1em; color: var(--amber-dim); }

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="crt" id="app">
@@ -52,12 +52,6 @@
       </section>
 
       <aside class="side" id="side" aria-label="Vault map">
-        <div class="scen-card">
-          <div class="cc-label">DISASTER</div>
-          <div class="sc-name" id="sc-name">—</div>
-          <p class="sc-goal" id="sc-goal"></p>
-          <div class="sc-status" id="sc-status"></div>
-        </div>
         <div class="side-head">
           <span>VAULT SCHEMATIC</span>
           <button class="icon-btn close-map" id="btn-map-close" aria-label="Close map">✕</button>
@@ -67,6 +61,12 @@
           <span><i class="lg lg-here"></i>You</span>
           <span><i class="lg lg-visited"></i>Explored</span>
           <span><i class="lg lg-unknown"></i>Unexplored</span>
+        </div>
+        <div class="scen-card">
+          <div class="cc-label">DISASTER</div>
+          <div class="sc-name" id="sc-name">—</div>
+          <p class="sc-goal" id="sc-goal"></p>
+          <div class="sc-status" id="sc-status"></div>
         </div>
         <div class="combat-card hidden" id="combat-card">
           <div class="cc-label">HOSTILE</div>
@@ -173,6 +173,6 @@
     </div>
   </div>
 
-  <script src="game.js?v=4"></script>
+  <script src="game.js?v=5"></script>
 </body>
 </html>
