@@ -1,4 +1,4 @@
-# Vault Technologies' Disaster Defense Simulation (DDS)
+# Vault Technologies Disaster Defense Simulation (DDS)
 
 **Play it: https://brandonjgeo.github.io/VTDDS/**
 

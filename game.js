@@ -1,5 +1,5 @@
 /*
-  Vault Technologies' Disaster Defense Simulation (DDS), browser edition
+  Vault Technologies Disaster Defense Simulation (DDS), browser edition
   Ported from textAdv.cpp (Brandon George, CISP360, 12/15/18).
 
   The rooms, their descriptions and connections, the five enemy tiers,
